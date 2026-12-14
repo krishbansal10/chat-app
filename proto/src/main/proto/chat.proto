@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package chat;
+
+option java_multiple_files = true;
+option java_package = "com.kb.chat.proto";
+
+message ChatMessage {
+    string sender = 1;
+    string text = 2;
+    int64 timestamp_ms = 3;
+}
+
+message HistoryRequest {
+    int32 limit = 1;
+}
+
+message HistoryResponse {
+    repeated ChatMessage messages = 1;
+}
+
+service ChatService {
+    rpc GetHistory(HistoryRequest) returns (HistoryResponse);
+    rpc Chat(stream ChatMessage) returns (stream ChatMessage);
+}
