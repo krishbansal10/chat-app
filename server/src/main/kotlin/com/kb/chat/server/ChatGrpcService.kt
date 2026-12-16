@@ -13,6 +13,7 @@ import java.util.concurrent.CopyOnWriteArraySet
 class ChatGrpcService(private val repo: MessageRepository) : ChatServiceGrpc.ChatServiceImplBase() {
 
     private val clients = CopyOnWriteArraySet<StreamObserver<ChatMessage>>()
+    private val lock = Any()
 
     override fun getHistory(request: HistoryRequest, responseObserver: StreamObserver<HistoryResponse>) {
         val limit = if (request.limit in 1..100) request.limit else 50
@@ -35,13 +36,14 @@ class ChatGrpcService(private val repo: MessageRepository) : ChatServiceGrpc.Cha
 
         return object : StreamObserver<ChatMessage> {
             override fun onNext(msg: ChatMessage) {
-                val stamped = msg.toBuilder()
-                    .setTimestampMs(System.currentTimeMillis())
-                    .build()
+                synchronized(lock) {
+                    val stamped = msg.toBuilder()
+                        .setTimestampMs(System.currentTimeMillis())
+                        .build()
 
-                repo.save(MessageEntity(sender = stamped.sender, text = stamped.text, timestampMs = stamped.timestampMs))
-
-                clients.forEach { it.onNext(stamped) }
+                    repo.save(MessageEntity(sender = stamped.sender, text = stamped.text, timestampMs = stamped.timestampMs))
+                    broadcast(stamped)
+                }
             }
 
             override fun onError(t: Throwable) {
@@ -50,7 +52,19 @@ class ChatGrpcService(private val repo: MessageRepository) : ChatServiceGrpc.Cha
 
             override fun onCompleted() {
                 clients.remove(responseObserver)
-                responseObserver.onCompleted()
+                try {
+                    synchronized(responseObserver) { responseObserver.onCompleted() }
+                } catch (e: Exception) { println(e) }
+            }
+        }
+    }
+
+    private fun broadcast(msg: ChatMessage) {
+        clients.forEach { client ->
+            try {
+                synchronized(client) { client.onNext(msg) }
+            } catch (e: Exception) {
+                clients.remove(client)
             }
         }
     }
