@@ -20,10 +20,8 @@ Needs Java 21 and Docker.
    `.\client\build\install\client\bin\client.bat alice`
 
 ## Known limitations
-- Concurrent sends to one stream are not synchronized
-- One failed send can interrupt a broadcast
-- Little input validation
-- Single server instance, no authentication, one chat room
+- Only one chat room
+- No authentication
 
 ## Issue 1 - Message longer than 255 characters
 
