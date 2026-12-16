@@ -40,8 +40,10 @@ It works now,
 
 2 clients sending a message at the same time caused errors
 ![img_5.png](screenshots/img_5.png)
+
 Multiple clients sending at the same time made multiple threads write to the same client's StreamObserver at once causing errors.
 
 Used synchronization locks to prevent simultaneous writes to client streams and also added try catch blocks so that one failed connection does not interrupt others.
+
 ![img_6.png](screenshots/img_6.png)
 ![img_7.png](screenshots/img_7.png)
