@@ -24,3 +24,15 @@ Needs Java 21 and Docker.
 - One failed send can interrupt a broadcast
 - Little input validation
 - Single server instance, no authentication, one chat room
+
+## Issue 1 - Message longer than 255 characters
+
+![img_1.png](screenshots/img_1.png)
+
+in the schema, the data type is varchar 255, changed it to text 
+![img_2.png](screenshots/img_2.png)
+![img_3.png](screenshots/img_3.png)
+
+It works now,
+![img_4.png](screenshots/img_4.png)
+
