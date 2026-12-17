@@ -23,15 +23,18 @@ Needs Java 21 and Docker.
 - Only one chat room
 - No authentication
 
-## Issue 1 - Message longer than 255 characters
+## Issue 1 - Messages longer than 255 characters failed
 
 ![img_1.png](screenshots/img_1.png)
 
-in the schema, the data type is varchar 255, changed it to text 
+Hibernate maps string to varchar(255) by default, so messages longer than that caused Application Error.
+
 ![img_2.png](screenshots/img_2.png)
+
+Changed the type from string to text and altered the table so that messages are now no longer of type varchar(255)
+
 ![img_3.png](screenshots/img_3.png)
 
-It works now,
 ![img_4.png](screenshots/img_4.png)
 
 ## Issue 2 - Concurrency and Thread Safety
@@ -41,7 +44,7 @@ It works now,
 
 Multiple clients sending at the same time made multiple threads write to the same client's StreamObserver at once causing errors.
 
-Used synchronization locks to prevent simultaneous writes to client streams and also added try catch blocks so that one failed connection does not interrupt others.
+Used synchronization locks to prevent simultaneous writes to client streams and also added try catch blocks so that one failed connection does not interrupt the service to others.
 
 ![img_6.png](screenshots/img_6.png)
 ![img_7.png](screenshots/img_7.png)
